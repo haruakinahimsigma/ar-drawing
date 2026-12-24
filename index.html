@@ -1,9 +1,38 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101114"><meta name="description" content="A pocket-sized camera drawing overlay."><title>AR Sketch</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
-<body><main class="app"><header class="topbar"><a class="brand" href="#"><span class="brand-mark">✳</span><span>AR SKETCH</span></a><div class="top-actions"><span class="live-pill"><i></i> LIVE CANVAS</span><button class="icon-btn" id="helpBtn" aria-label="Help">?</button></div></header>
-<section class="workspace"><div class="stage" id="stage"><video id="camera" autoplay playsinline muted></video><div class="camera-placeholder" id="placeholder"><div class="placeholder-orbit">✳</div><p class="eyebrow">YOUR CANVAS IS WAITING</p><h1>See it.<br><em>Sketch it.</em></h1><p class="placeholder-copy">Turn on your camera and draw right over the world around you.</p><button class="primary-btn" id="startBtn"><span>↗</span> Enable camera</button><small>Camera access stays on this device.</small></div><canvas id="drawCanvas"></canvas><canvas id="gridCanvas"></canvas><div class="stage-hud"><span class="hud-tag" id="modeTag">DRAW MODE</span><span class="hud-zoom" id="zoomTag">100%</span></div><div class="stage-bottom"><span id="statusText">CAMERA OFF</span><span>AR SKETCH / 001</span></div><div class="toast" id="toast" role="status"></div></div></section>
-<section class="tool-panel"><div class="tool-row main-tools"><div class="tool-group"><button class="tool-btn active" id="drawModeBtn"><span>✎</span><b>Draw</b></button><button class="tool-btn" id="moveModeBtn"><span>✥</span><b>Move</b></button><button class="tool-btn" id="eraserBtn"><span>⌫</span><b>Eraser</b></button></div><div class="tool-group compact"><button class="icon-btn" id="undoBtn" title="Undo">↶</button><button class="icon-btn" id="redoBtn" title="Redo">↷</button><button class="icon-btn danger" id="clearBtn" title="Clear drawing">⌫</button></div></div>
-<div class="settings-grid"><div class="setting-block"><div class="setting-head"><label for="sizeRange">BRUSH SIZE</label><output id="sizeValue">6 px</output></div><input id="sizeRange" type="range" min="1" max="32" value="6"></div><div class="setting-block"><div class="setting-head"><label for="opacityRange">INK OPACITY</label><output id="opacityValue">100%</output></div><input id="opacityRange" type="range" min="5" max="100" value="100"></div></div>
-<div class="tool-row color-row"><div class="palette"><button class="swatch selected" data-color="#f5f4ef" style="--swatch:#f5f4ef" aria-label="White"></button><button class="swatch" data-color="#ff6b4a" style="--swatch:#ff6b4a" aria-label="Coral"></button><button class="swatch" data-color="#ffc857" style="--swatch:#ffc857" aria-label="Yellow"></button><button class="swatch" data-color="#74d6b0" style="--swatch:#74d6b0" aria-label="Mint"></button><button class="swatch" data-color="#78a8ff" style="--swatch:#78a8ff" aria-label="Blue"></button><button class="swatch" data-color="#c49bff" style="--swatch:#c49bff" aria-label="Purple"></button><label class="custom-color"><input type="color" id="customColor" value="#f5f4ef"><span>＋</span></label></div><div class="tool-group compact"><button class="small-toggle" id="gridBtn" aria-pressed="false">▦ Grid</button><button class="small-toggle" id="flipBtn" aria-pressed="false">⇄ Flip</button></div></div>
-<div class="tool-row footer-tools"><button class="lock-btn locked" id="lockBtn"><span id="lockIcon">⌑</span><span><b id="lockLabel">Layer locked</b><small id="lockHint">Switch to Move to reposition</small></span><span class="lock-state" id="lockState">ON</span></button><button class="export-btn" id="exportBtn"><span>↓</span> Export PNG</button></div></section><footer class="footnote"><span>MADE FOR IDEAS IN THE REAL WORLD</span><span>NO ACCOUNT · NO UPLOADS</span></footer></main>
-<dialog id="helpDialog"><div class="dialog-head"><span class="eyebrow">QUICK GUIDE</span><button class="icon-btn" id="closeHelp">×</button></div><h2>Sketch over<br><em>what you see.</em></h2><p>Enable the camera, then draw directly over the live preview. Your sketch stays as a 2D screen overlay — it doesn't track real surfaces yet.</p><ul><li><b>Draw</b> to add strokes. Use the palette, size and opacity controls.</li><li><b>Move</b> to drag your whole sketch around. Unlock the layer first.</li><li><b>Lock</b> keeps the sketch in place while you draw.</li><li><b>Export PNG</b> saves your sketch with a transparent background.</li></ul><button class="primary-btn full" id="gotItBtn">Got it</button></dialog><script src="app.js"></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#000000"><title>Trace Cam</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="app">
+  <video id="camera" autoplay playsinline muted></video>
+  <div id="cameraShade"></div>
+  <div id="permission" class="permission">
+    <div class="mark">◎</div><p class="eyebrow">TRACE CAM</p><h1>See through.<br><em>Trace over.</em></h1>
+    <p class="sub">Allow camera access to use your phone as a tracing guide.</p>
+    <button id="startCamera" class="primary">Enable camera</button>
+    <small id="permissionStatus">Your camera feed stays on this device.</small>
+  </div>
+  <div id="imageLayer" aria-label="Positionable reference image">
+    <img id="referenceImage" alt="Your selected tracing reference">
+    <button id="resizeHandle" class="handle resize" aria-label="Resize image">↘</button>
+    <button id="rotateHandle" class="handle rotate" aria-label="Rotate image">⟳</button>
+  </div>
+  <header class="topbar">
+    <div class="brand"><span>◎</span> TRACE CAM</div>
+    <div class="top-actions"><span id="cameraStatus" class="status"><i></i> CAMERA</span><button id="switchCamera" class="round" aria-label="Switch camera">↻</button></div>
+  </header>
+  <div class="hint" id="hint">Choose a photo, then drag it into position.</div>
+  <section class="controls" id="controls">
+    <div class="controls-top">
+      <label class="upload primary"><span>＋</span> Choose photo<input id="photoInput" type="file" accept="image/*"></label>
+      <button id="fitImage" class="action" disabled>Fit</button>
+      <button id="rotateImage" class="action" disabled>Rotate</button>
+      <button id="flipImage" class="action" disabled>Flip</button>
+      <button id="removeImage" class="action danger" disabled>✕</button>
+    </div>
+    <div class="opacity-row"><label for="opacity">IMAGE OPACITY</label><input id="opacity" type="range" min="5" max="100" value="55" disabled><output id="opacityValue">55%</output></div>
+    <div class="bottom-row"><span>Drag image · Corner to resize · Top handle to rotate</span><button id="hideControls" class="collapse">⌄</button></div>
+  </section>
+  <button id="showControls" class="show-controls">＋ Controls</button>
+  <div id="toast" role="status"></div>
+</main>
+<script src="app.js"></script>
+</body></html>
